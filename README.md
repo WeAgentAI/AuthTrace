@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 
-AuthTrace is the first diagnostic benchmark that places all major evidence-construction paradigms — chunk retrieval, agent memory, knowledge-graph traversal, and thematic indexing — on a single corpus and query set. It provides **2,099** expert-validated instances with exhaustive gold evidence and a **fan-in gradient** as the primary diagnostic axis.
+AuthTrace is the first diagnostic benchmark that places all major evidence-construction paradigms — chunk retrieval, agent memory, knowledge-graph traversal, and thematic indexing — on a single corpus and query set. It provides **2,099** instances with exhaustive gold evidence and a **fan-in gradient** as the primary diagnostic axis.
 
 ## Overview
 
@@ -113,11 +113,14 @@ See [`evaluation/README.md`](evaluation/README.md) for details on prediction for
 ## Citation
 
 ```bibtex
-@inproceedings{authtrace2025,
-    title={AuthTrace: Diagnosing Evidence Construction in Thematically Dense Single-Author Corpora},
-    author={Anonymous},
-    booktitle={Under review},
-    year={2025}
+@misc{wu2026authtracediagnosingevidenceconstruction,
+      title={AuthTrace: Diagnosing Evidence Construction in Thematically Dense Single-Author Corpora}, 
+      author={Xiaoqing Wu and Feifei Li and Haoliang Ming and Wenhui Que},
+      year={2026},
+      eprint={2605.25382},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2605.25382}, 
 }
 ```
 
