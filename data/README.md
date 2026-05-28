@@ -1,12 +1,12 @@
 # AuthTrace Data Card
 
-## Dataset Description
+## Overview
 
 AuthTrace is a diagnostic benchmark for evidence construction in thematically dense single-author corpora. Each instance contains a query, exhaustive gold evidence (quoted spans with document provenance), atomic gold claims, and a reference answer.
 
 ## Schema
 
-Each line in `authtrace.jsonl` is a JSON object with the following fields:
+Each line in `authtrace.jsonl` is a JSON object:
 
 ```json
 {
@@ -27,25 +27,9 @@ Each line in `authtrace.jsonl` is a JSON object with the following fields:
 }
 ```
 
-### Field Descriptions
-
-| Field | Description |
-|-------|-------------|
-| `id` | Unique identifier for the instance |
-| `author_id` | Author identifier (one of: `luxun`, `zhouzuoren`, `zhuziqing`, `xiaohong`, `yudafu`) |
-| `author_name` | English name of the author |
-| `question_type` | Whether the answer requires evidence from one (`single_doc`) or multiple (`multi_doc`) documents |
-| `task_type` | Cognitive task type required to answer the question |
-| `fan_in` | Exact number of distinct source documents in the gold evidence |
-| `query` | The question text (in Chinese) |
-| `gold_source_docs` | List of document IDs that contribute evidence |
-| `gold_evidence_units` | Quoted text spans from source documents, each with `doc_id` and `text` |
-| `gold_claim_units` | Atomic claims that a correct answer must cover |
-| `reference_answer` | A concise, complete reference answer |
-
 ## Statistics
 
-### Per-Author
+### Per Author
 
 | Author | ID | Instances |
 |--------|-----|-----------|
@@ -62,10 +46,7 @@ Each line in `authtrace.jsonl` is a JSON object with the following fields:
 |---------|--------|-------|
 | Single-doc | 1 | 1,285 |
 | Low multi-doc | 2 | 552 |
-| Low multi-doc | 3 | 72 |
-| High multi-doc | 4 | 102 |
-| High multi-doc | 5 | 79 |
-| High multi-doc | 6 | 9 |
+| High multi-doc | ≥3 | 262 |
 
 ### By Task Type
 
@@ -87,9 +68,9 @@ A human spot-check on 200 randomly sampled instances finds 97.0% overall validit
 
 ## File Organization
 
-- `authtrace.jsonl` — Complete benchmark, all 2,099 instances.
-- `by_author/*.jsonl` — Same data split by author for convenience.
+- `authtrace.jsonl` — Complete benchmark (2,099 instances).
+- `by_author/*.jsonl` — Same data split by author.
 
 ## Document IDs
 
-Document IDs (in `gold_source_docs` and `gold_evidence_units[].doc_id`) correspond to filenames (without `.txt` extension) in the `corpus/` directory. For example, `"19_027_人生识字胡涂始"` maps to `corpus/luxun/19_027_人生识字胡涂始.txt`.
+Document IDs in `gold_source_docs` and `gold_evidence_units[].doc_id` correspond to filenames (without `.txt` extension) in the `corpus/` directory. For example, `"19_027_人生识字胡涂始"` maps to `corpus/luxun/19_027_人生识字胡涂始.txt`.

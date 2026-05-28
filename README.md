@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 
-AuthTrace is the first diagnostic benchmark that places all major evidence-construction paradigms — chunk retrieval, agent memory, knowledge-graph traversal, and thematic indexing — on a single corpus and query set. It provides **2,099** instances with exhaustive gold evidence and a **fan-in gradient** as the primary diagnostic axis.
+AuthTrace is the first diagnostic benchmark that places all major evidence-construction paradigms — chunk retrieval, agent memory, knowledge-graph traversal, and thematic indexing — on a single corpus and query set. It provides **2,099** expert-validated instances with exhaustive gold evidence and a **fan-in gradient** as the primary diagnostic axis.
 
 ## Overview
 
@@ -14,18 +14,19 @@ AuthTrace is the first diagnostic benchmark that places all major evidence-const
 |-----------|-------|
 | Total instances | 2,099 |
 | Authors | 5 (Lu Xun, Zhou Zuoren, Zhu Ziqing, Xiao Hong, Yu Dafu) |
-| Articles in corpus | 860 |
-| Total characters | ~2M |
+| Source articles | 860 |
+| Total corpus size | ~2M Chinese characters |
 | Fan-in range | 1–6 |
 | Task types | Local grounding, Contrastive reasoning, Thematic synthesis, Diachronic evolution |
 
 ### Fan-in Distribution
 
-| Setting | Fan-in | # Questions |
+| Setting | Fan-in | # Instances |
 |---------|--------|-------------|
 | Single-doc | 1 | 1,285 |
-| Low multi-doc | 2–3 | 624 |
-| High multi-doc | ≥4 | 190 |
+| Low multi-doc | 2 | 552 |
+| High multi-doc | ≥3 | 262 |
+| **Total** | — | **2,099** |
 
 ## Quick Start
 
@@ -36,7 +37,7 @@ import json
 with open("data/authtrace.jsonl", "r", encoding="utf-8") as f:
     instances = [json.loads(line) for line in f]
 
-print(f"Loaded {len(instances)} instances")
+print(f"Loaded {len(instances)} instances")  # 2099
 
 # Example instance
 inst = instances[0]
@@ -53,18 +54,10 @@ AuthTrace/
 ├── data/
 │   ├── authtrace.jsonl          # Full benchmark (2,099 instances)
 │   ├── by_author/               # Same data split by author
-│   │   ├── luxun.jsonl
-│   │   ├── zhouzuoren.jsonl
-│   │   ├── zhuziqing.jsonl
-│   │   ├── xiaohong.jsonl
-│   │   └── yudafu.jsonl
 │   └── README.md                # Data card
-├── corpus/                      # Source texts (860 articles)
-│   ├── luxun/                   # 276 articles
-│   ├── zhouzuoren/              # 305 articles
-│   ├── zhuziqing/               # 136 articles
-│   ├── xiaohong/                # 64 articles
-│   ├── yudafu/                  # 79 articles
+├── corpus/
+│   ├── luxun/                   # 276 full-text articles (sample)
+│   ├── *_filelist.txt           # File listings for other authors
 │   └── README.md
 ├── evaluation/
 │   ├── judge.py                 # Evaluation script (AC, ER, EP)
@@ -78,9 +71,11 @@ AuthTrace/
 
 AuthTrace uses three LLM-judged metrics:
 
-- **Answer Correctness (AC)**: Holistic 0–3 rubric (normalized to 0–100) evaluating gold claim coverage and irrelevant content.
-- **Evidence Recall (ER)**: Fraction of gold evidence units covered by the predicted evidence pack (×100).
-- **Evidence Precision (EP)**: Fraction of predicted evidence units that match gold evidence (×100).
+| Metric | Definition | Range |
+|--------|-----------|-------|
+| **AC** (Answer Correctness) | Holistic 0–3 rubric on claim coverage + irrelevant content | 0–100 |
+| **ER** (Evidence Recall) | Fraction of gold evidence covered by predicted pack | 0–100 |
+| **EP** (Evidence Precision) | Fraction of predicted evidence matching gold | 0–100 |
 
 ### Running Evaluation
 
@@ -97,29 +92,25 @@ python judge.py \
     --model gpt-4o
 ```
 
-See [`evaluation/README.md`](evaluation/README.md) for detailed instructions and prediction format.
+See [`evaluation/README.md`](evaluation/README.md) for details on prediction format and output.
 
 ## Instance Schema
-
-Each instance in `authtrace.jsonl` contains:
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `id` | string | Unique instance identifier |
 | `author_id` | string | Author key (`luxun`, `zhouzuoren`, etc.) |
-| `author_name` | string | English author name |
+| `author_name` | string | Author name in English |
 | `question_type` | string | `single_doc` or `multi_doc` |
-| `task_type` | string | `local_grounding`, `contrastive_reasoning`, `thematic_synthesis`, or `diachronic_evolution` |
+| `task_type` | string | `local_grounding` / `contrastive_reasoning` / `thematic_synthesis` / `diachronic_evolution` |
 | `fan_in` | int | Number of distinct source documents in gold evidence |
-| `query` | string | The question (Chinese) |
+| `query` | string | The question (in Chinese) |
 | `gold_source_docs` | list[str] | Document IDs contributing to the answer |
-| `gold_evidence_units` | list[obj] | Quoted evidence spans with `doc_id` and `text` |
+| `gold_evidence_units` | list[obj] | Quoted evidence spans: `{"doc_id": ..., "text": ...}` |
 | `gold_claim_units` | list[str] | Atomic claims the answer must cover |
 | `reference_answer` | string | Concise reference answer |
 
 ## Citation
-
-If you use AuthTrace in your research, please cite:
 
 ```bibtex
 @inproceedings{authtrace2025,

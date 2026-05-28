@@ -1,28 +1,23 @@
 # Evaluation
 
-本目录包含 AuthTrace 的 LLM-based 评测脚本，实现论文中的三项指标：
+Evaluation script for AuthTrace, computing three LLM-judged metrics:
 
-- **Answer Correctness (AC)**: Holistic 0–3 评分（归一化到 0–100），同时考虑 gold claim 覆盖度和无关内容惩罚
-- **Evidence Recall (ER)**: Gold evidence units 被预测 context pack 覆盖的比例 (×100)
-- **Evidence Precision (EP)**: 预测 evidence units 命中 gold evidence 的比例 (×100)
+| Metric | Description | Range |
+|--------|-------------|-------|
+| **AC** | Answer Correctness — holistic 0–3 rubric (claim coverage + irrelevant content penalty) | 0–100 |
+| **ER** | Evidence Recall — gold evidence covered by predicted pack | 0–100 |
+| **EP** | Evidence Precision — predicted evidence matching gold | 0–100 |
 
-## 安装依赖
+## Setup
 
 ```bash
 pip install -r requirements.txt
-```
 
-需要一个 OpenAI 兼容的 LLM API（如 OpenAI、Azure OpenAI、vLLM、Ollama 等支持 `/v1/chat/completions` 的端点）。
-
-## 配置
-
-```bash
 export OPENAI_API_KEY="your-api-key"
-# 可选：设置自定义 base URL
-export OPENAI_BASE_URL="https://api.openai.com/v1"
+export OPENAI_BASE_URL="https://api.openai.com/v1"   # optional, for compatible endpoints
 ```
 
-## 运行
+## Usage
 
 ```bash
 python judge.py \
@@ -33,47 +28,43 @@ python judge.py \
     --workers 4
 ```
 
-## 预测文件格式
+## Prediction Format
 
-JSONL 格式，每行一个 JSON 对象：
+JSONL file, one JSON object per line:
 
 ```json
 {
     "id": "luxun_q_000001",
-    "answer": "系统生成的回答文本...",
+    "answer": "System's predicted answer...",
     "context_pack": [
-        {"doc_id": "19_027_人生识字胡涂始", "text": "检索到的段落文本..."},
-        {"doc_id": "19_035_非有复译不可", "text": "另一个检索段落..."}
+        {"doc_id": "19_027_人生识字胡涂始", "text": "Retrieved passage..."},
+        {"doc_id": "19_035_非有复译不可", "text": "Another passage..."}
     ]
 }
 ```
 
-| 字段 | 是否必须 | 说明 |
-|------|---------|------|
-| `id` | 必须 | 与 `authtrace.jsonl` 中的 `id` 字段匹配 |
-| `answer` | 必须 | 系统生成的回答 |
-| `context_pack` | 可选 | 系统产出的 evidence pack，提供后才会计算 ER/EP；不提供则只计算 AC |
+- `id` (required): Must match `id` in gold file.
+- `answer` (required): System's generated answer.
+- `context_pack` (optional): Evidence pack. Required for ER/EP; if omitted, only AC is computed.
 
-## 输出
+## Output
 
-脚本产出两个文件：
+- `instance_scores.jsonl` — Per-instance metrics.
+- `summary.json` — Aggregated metrics (overall / by fan-in setting / by author).
 
-- `instance_scores.jsonl` — 逐条实例的评分及详细判断
-- `summary.json` — 汇总指标（overall / 按 fan-in setting / 按 author）
+## AC Scoring Rubric
 
-## 评测细节
+| Score | Meaning |
+|-------|---------|
+| 3 | All core claims covered, focused and accurate |
+| 2 | Most claims covered, minor gaps or some irrelevant content |
+| 1 | ~Half claims covered, or substantial irrelevant content |
+| 0 | Claims uncovered, critical errors, or completely irrelevant |
 
-1. **确定性快速路径**：对于精确匹配或子串包含的情况，直接判定覆盖/命中，无需调用 LLM，显著降低 API 开销。
-2. **Evidence 规范化切分**：系统输出的 context pack 会被按句子边界切分为 ~120 token 的标准片段，确保不同系统的粒度可比。
-3. **推荐 Judge 模型**：建议使用 GPT-4o、Qwen-72B+ 等强模型作为 judge，以获得可靠结果。
+Final metric: `AC = score / 3 × 100`
 
-## AC 评分标准
+## Notes
 
-| 分数 | 含义 |
-|------|------|
-| 3 (Excellent) | 所有核心 claims 覆盖，答案聚焦准确 |
-| 2 (Good) | 大部分 claims 覆盖，少量遗漏或少量无关内容 |
-| 1 (Partial) | 约一半 claims 覆盖，或较多无关内容干扰 |
-| 0 (Incorrect) | 核心 claims 未覆盖，或关键错误/完全无关 |
-
-最终指标 AC = score / 3 × 100
+- Deterministic fast-path: exact/substring matches skip the LLM judge, reducing cost.
+- Evidence canonicalization: predicted packs are segmented at ~120 tokens for fair comparison.
+- Recommended judge: GPT-4o or equivalent strong model for reliable results.
